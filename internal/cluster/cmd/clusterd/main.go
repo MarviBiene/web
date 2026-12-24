@@ -132,7 +132,9 @@ func main() {
 		n.HardforkV2.RequireHeight = 21
 	default:
 		n.HardforkV2.AllowHeight = 1
-		n.HardforkV2.RequireHeight = 1
+		// The cluster miner checks the parent height against AllowHeight.
+		// Its first V2 block therefore follows the activation block.
+		n.HardforkV2.RequireHeight = n.HardforkV2.AllowHeight + 1
 	}
 
 	apiListener, err := net.Listen("tcp", apiAddr)

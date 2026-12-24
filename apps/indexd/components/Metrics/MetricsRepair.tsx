@@ -27,6 +27,10 @@ export function MetricsRepair() {
       loading={
         <div className="flex flex-col gap-5 w-full">
           <InfoRow
+            label="Repaired Shards"
+            value={<Skeleton className="h-12 w-[150px]" />}
+          />
+          <InfoRow
             label="Repair Threshold"
             value={<Skeleton className="h-12 w-[150px]" />}
           />
@@ -87,6 +91,14 @@ export function MetricsRepair() {
       notFound={<StateNoneYet message="No repair metrics found." />}
       loaded={(stats) => (
         <div className="flex flex-col gap-5 w-full">
+          <InfoRow
+            label="Repaired Shards"
+            value={stats.migrated.toLocaleString()}
+          />
+          <p className="text-xs opacity-70">
+            Total saved shard migrations across all slabs, including partial
+            repairs. Counts repeat repairs. Same counter as Migrated Sectors.
+          </p>
           <InfoRow
             label="Repair Threshold"
             value={`${stats.repairThreshold.toLocaleString()} sectors`}

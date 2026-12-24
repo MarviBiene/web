@@ -23,6 +23,7 @@ import { SidePanelHeadingCopyable } from '../SidePanelHeadingCopyable'
 import { SidePanelSkeleton } from '../SidePanelSkeleton'
 import { BlockReasons } from './BlockReasons'
 import { BulkHostResetLostSectors } from './bulkActions/BulkHostResetLostSectors'
+import { BulkHostScan } from './bulkActions/BulkHostScan'
 
 export function SidePanelHost() {
   const { panelId, setPanelId } = useHostsParams()
@@ -84,6 +85,7 @@ export function SidePanelHost() {
                   <BulkHostBlocklistAdd hosts={[host]} />
                 )}
                 <BulkHostResetLostSectors hosts={[host]} />
+                <BulkHostScan hosts={[host]} />
               </>
             ) : null
           }
@@ -216,6 +218,32 @@ export function SidePanelHost() {
               />
             </div>
           </SidePanelSection>
+          <SidePanelSection heading="Spending">
+            <div className="flex flex-col gap-2">
+              <InfoRow
+                label="Total Spent"
+                value={<ValueWithTooltip {...host.displayFields.totalSpent} />}
+              />
+              <InfoRow
+                label="Account Funding"
+                value={
+                  <ValueWithTooltip {...host.displayFields.accountFunding} />
+                }
+              />
+            </div>
+          </SidePanelSection>
+          <SidePanelSection heading="Sectors">
+            <div className="flex flex-col gap-2">
+              <InfoRow
+                label="Lost Sectors"
+                value={host.lostSectors.toLocaleString()}
+              />
+              <InfoRow
+                label="Unpinned Sectors"
+                value={host.unpinnedSectors.toLocaleString()}
+              />
+            </div>
+          </SidePanelSection>
           <SidePanelSection heading="Availability">
             <div className="flex flex-col gap-2">
               <InfoRow
@@ -243,6 +271,10 @@ export function SidePanelHost() {
               <InfoRow
                 label="Consecutive Failed Scans"
                 value={host.consecutiveFailedScans.toLocaleString()}
+              />
+              <InfoRow
+                label="Stuck Since"
+                value={host.displayFields.stuckSince}
               />
               <InfoRow
                 label="Next Scan"

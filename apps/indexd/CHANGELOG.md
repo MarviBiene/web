@@ -1,5 +1,71 @@
 # indexd
 
+## 0.20.0
+
+### Minor Changes
+
+- a44bcd1: Added ready and pending funding accounts to the metrics page.
+- fbcb025: Added a filter for the connect keys that exceed their quota.
+- abf4e4a: Added total spent and account funding to the hosts list and host panel, and unpinned sectors, lost sectors, and when the host became stuck to the host panel. The QUIC and SiaMux usability checks are now labeled.
+- 8d331d3: Added pinned size to connect keys, and a severity filter to alerts.
+- f3de3ad: Added contract tax, locked and remaining allowance, stuck and unrecoverable slabs, and active connect keys to the metrics page, and tightened the spacing between metrics.
+- 06399c8: Added a blocked objects page for blocking and unblocking objects by key, editing the reason, and seeing which accounts pinned an object.
+
+### Patch Changes
+
+- 436c43c: Fixed data tables staying on a later page after a filter or sort change, which could show an empty page.
+- 729955f: Fixed the filters in the hosts Usable and Blocked column headers and the contracts Status column header, which were not shown. The Usable filter defaults to usable hosts, matching the hosts list.
+- ea14f56: Fixed side panels treating changes as saved when saving failed.
+- 5d6d690: Updated Next.js to 16.4.6.
+- Updated dependencies [436c43c]
+- Updated dependencies [06399c8]
+- Updated dependencies [a44bcd1]
+- Updated dependencies [fbcb025]
+- Updated dependencies [9235602]
+- Updated dependencies [06399c8]
+  - @siafoundation/design-system@12.1.2
+  - @siafoundation/indexd-types@0.18.0
+  - @siafoundation/indexd-react@0.12.0
+  - @siafoundation/react-icons@0.6.0
+
+## 0.19.0
+
+### Minor Changes
+
+- d8d2e10: Added CHF as a currency option.
+- e0c2415: Fixed account app metadata not being shown and added the app name to the accounts table and side panel.
+- 0c66ec9: Fixed deleted accounts remaining in the accounts list until the page was refreshed.
+- c3c13df: Fixed the configuration not saving when no pinned currency is selected, which also prevented turning price pinning off.
+- 795b29d: Fixed connecting to a peer, which always failed while reporting success.
+- 7d45402: Added the ability to add a host by its public key and address from the hosts list. Adding a host that is already known replaces its addresses.
+- 123bfab: Added host scanning. Scan selected hosts or a single host from its side panel, or start a scan of due hosts or all hosts from the hosts list. The hosts table now has a last scan column that shows whether each host's most recent scan succeeded.
+- e67e882: Added an optional cutoff to account slab pruning, so only slabs pinned more than the given number of hours ago are pruned.
+
+### Patch Changes
+
+- Updated dependencies [d8d2e10]
+- Updated dependencies [e0c2415]
+- Updated dependencies [7d45402]
+- Updated dependencies [123bfab]
+- Updated dependencies [ac4dd20]
+- Updated dependencies [795b29d]
+- Updated dependencies [3caeca9]
+  - @siafoundation/react-core@8.3.0
+  - @siafoundation/indexd-types@0.17.0
+  - @siafoundation/indexd-react@0.11.0
+  - @siafoundation/design-system@12.1.1
+
+## 0.18.1
+
+### Patch Changes
+
+- Updated dependencies [7dce4cc]
+- Updated dependencies [4a4a36d]
+- Updated dependencies [b56b863]
+- Updated dependencies [4a4a36d]
+  - @siafoundation/design-system@12.1.0
+  - @siafoundation/react-core@8.2.2
+
 ## 0.18.0
 
 ### Minor Changes

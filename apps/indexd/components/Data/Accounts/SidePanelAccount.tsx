@@ -17,7 +17,6 @@ import { SidePanelSection } from '../SidePanelSection'
 import { SidePanelHeadingCopyable } from '../SidePanelHeadingCopyable'
 import {
   useAdminAccount,
-  useAdminAccountSlabsPrune,
   useAdminAccountUpdate,
 } from '@siafoundation/indexd-react'
 import { useMutate } from '@siafoundation/react-core'
@@ -47,8 +46,7 @@ function getFields(): ConfigFields<Values, never> {
 
 export function SidePanelAccount() {
   const { panelId, setPanelId } = useAccountsParams()
-  const { openDialog, openConfirmDialog } = useDialog()
-  const pruneSlabs = useAdminAccountSlabsPrune()
+  const { openDialog } = useDialog()
   const accountUpdate = useAdminAccountUpdate()
   const mutate = useMutate()
   const account = useAdminAccount({
@@ -77,7 +75,7 @@ export function SidePanelAccount() {
   const onSave = useCallback(
     async (values: Values) => {
       if (!data.data) {
-        return
+        return false
       }
       const response = await accountUpdate.patch({
         params: {
@@ -94,10 +92,11 @@ export function SidePanelAccount() {
           title: 'Error updating account',
           body: response.error,
         })
-      } else {
-        triggerSuccessToast({ title: 'Account updated' })
-        await mutate((key) => key.startsWith(adminAccountsRoute))
+        return false
       }
+      triggerSuccessToast({ title: 'Account updated' })
+      await mutate((key) => key.startsWith(adminAccountsRoute))
+      return true
     },
     [accountUpdate, mutate, data.data],
   )
@@ -132,27 +131,7 @@ export function SidePanelAccount() {
           actionsLeft={
             <div className="flex items-center gap-2">
               <Button
-                onClick={() =>
-                  openConfirmDialog({
-                    title: 'Prune orphaned slabs?',
-                    action: 'Prune',
-                    variant: 'accent',
-                    body: null,
-                    onConfirm: async () => {
-                      const response = await pruneSlabs.post({
-                        params: { accountkey: account.publicKey },
-                      })
-                      if (response.error) {
-                        triggerErrorToast({
-                          title: 'Failed to prune slabs',
-                          body: response.error,
-                        })
-                      } else {
-                        triggerSuccessToast({ title: 'Slabs pruned' })
-                      }
-                    },
-                  })
-                }
+                onClick={() => openDialog('accountSlabsPrune', account.id)}
               >
                 Prune slabs
               </Button>
@@ -182,6 +161,7 @@ export function SidePanelAccount() {
               </SidePanelSection>
               <SidePanelSection heading="Info">
                 <div className="flex flex-col gap-2">
+                  <InfoRow label="App" value={account.name} />
                   <InfoRow
                     label="Description"
                     value={account.description}

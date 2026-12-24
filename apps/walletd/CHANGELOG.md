@@ -1,5 +1,41 @@
 # walletd
 
+## 0.37.1
+
+### Patch Changes
+
+- 5d6d690: Updated Next.js to 16.4.6.
+- Updated dependencies [436c43c]
+- Updated dependencies [06399c8]
+  - @siafoundation/design-system@12.1.2
+  - @siafoundation/react-icons@0.6.0
+
+## 0.37.0
+
+### Minor Changes
+
+- d8d2e10: Added CHF as a currency option.
+
+### Patch Changes
+
+- Updated dependencies [d8d2e10]
+- Updated dependencies [3caeca9]
+- Updated dependencies [b4a0c00]
+  - @siafoundation/react-core@8.3.0
+  - @siafoundation/sdk@0.5.1
+  - @siafoundation/design-system@12.1.1
+
+## 0.36.3
+
+### Patch Changes
+
+- Updated dependencies [7dce4cc]
+- Updated dependencies [4a4a36d]
+- Updated dependencies [b56b863]
+- Updated dependencies [4a4a36d]
+  - @siafoundation/design-system@12.1.0
+  - @siafoundation/react-core@8.2.2
+
 ## 0.36.2
 
 ### Patch Changes

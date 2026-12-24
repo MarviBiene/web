@@ -1,5 +1,50 @@
 # explorer
 
+## 0.44.1
+
+### Patch Changes
+
+- 5d6d690: Updated Next.js to 16.4.6.
+- 8c0add7: Updated @opennextjs/cloudflare to 1.20.20.
+- Updated dependencies [436c43c]
+- Updated dependencies [06399c8]
+  - @siafoundation/design-system@12.1.2
+  - @siafoundation/react-icons@0.6.0
+
+## 0.44.0
+
+### Minor Changes
+
+- d8d2e10: Added CHF as a currency option.
+
+### Patch Changes
+
+- bb05efa: The explorer can now run on Cloudflare Workers. Link preview images read their fonts and pictures from the Worker's static files there, and tracing loads only when OTEL_SERVICE_NAME is set.
+- 9869e69: The siascan logo now shows in link preview images.
+- a6f3cbe: Fiat values now show on page load in the selected currency, instead of appearing only after the browser fetched the exchange rate.
+- 4fa9612: Updated nodejs to v24.22.1.
+- Updated dependencies [d8d2e10]
+- Updated dependencies [3caeca9]
+  - @siafoundation/react-core@8.3.0
+  - @siafoundation/explored-types@0.22.0
+  - @siafoundation/design-system@12.1.1
+  - @siafoundation/explored-js@0.10.2
+  - @siafoundation/explored-react@0.9.2
+
+## 0.43.1
+
+### Patch Changes
+
+- 7dce4cc: Updated axios to 1.20.0, which carries a run of security fixes including stricter header validation and prototype-pollution guards on request config.
+- 856b8af: The link preview images now load their fonts and pictures from the explorer itself instead of from sia.tech.
+- Updated dependencies [7dce4cc]
+- Updated dependencies [4a4a36d]
+- Updated dependencies [b56b863]
+- Updated dependencies [4a4a36d]
+  - @siafoundation/design-system@12.1.0
+  - @siafoundation/react-core@8.2.2
+  - @siafoundation/request@0.5.2
+
 ## 0.43.0
 
 ### Minor Changes

@@ -8,6 +8,7 @@ import {
   smallColumnWidth,
   timestampColumnWidth,
 } from '../sharedColumns/sizes'
+import { ColumnQuotaFilter } from './ColumnQuotaFilter'
 
 export const keysColumns: ColumnDef<KeyData>[] = [
   selectColumn(),
@@ -35,8 +36,15 @@ export const keysColumns: ColumnDef<KeyData>[] = [
   },
   {
     id: 'quota',
+    // A column needs an accessor to show its filter.
+    accessorFn: (row) => row.quota,
     header: ({ table, column }) => (
-      <TableHeader table={table} column={column} className="justify-start">
+      <TableHeader
+        table={table}
+        column={column}
+        className="justify-start"
+        filter={<ColumnQuotaFilter />}
+      >
         Quota
       </TableHeader>
     ),
@@ -61,6 +69,16 @@ export const keysColumns: ColumnDef<KeyData>[] = [
       </TableHeader>
     ),
     cell: ({ row }) => <Text>{row.original.displayFields.pinnedData}</Text>,
+    meta: { className: 'justify-end', ...smallColumnWidth },
+  },
+  {
+    id: 'pinnedSize',
+    header: ({ table, column }) => (
+      <TableHeader table={table} column={column} className="justify-end">
+        Pinned size
+      </TableHeader>
+    ),
+    cell: ({ row }) => <Text>{row.original.displayFields.pinnedSize}</Text>,
     meta: { className: 'justify-end', ...smallColumnWidth },
   },
   {

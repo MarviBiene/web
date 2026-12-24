@@ -101,15 +101,11 @@ test('reject an invalid protocol version', async ({ page }) => {
 test('save Pushover settings and test with the stored keys', async ({ page }) => {
   let configured = false
   let tests = 0
+  let saved: unknown
   await page.route('**/api/settings/pushover*', async (route) => {
     const req = route.request()
     if (req.method() === 'PUT') {
-      expect(req.postDataJSON()).toMatchObject({
-        enabled: true,
-        thresholdSc: 550,
-        token: 'A'.repeat(30),
-        user: 'b'.repeat(30),
-      })
+      saved = req.postDataJSON()
       configured = true
       await route.fulfill({ status: 200, body: '' })
       return
@@ -135,6 +131,12 @@ test('save Pushover settings and test with the stored keys', async ({ page }) =>
   await page.getByLabel('Low wallet balance (SC)').fill('550')
   await page.getByRole('button', { name: 'Save Pushover' }).click()
   await expect(page.getByText('Pushover settings saved.')).toBeVisible()
+  expect(saved).toMatchObject({
+    enabled: true,
+    thresholdSc: 550,
+    token: 'A'.repeat(30),
+    user: 'b'.repeat(30),
+  })
   await expect(page.getByLabel('Application token')).toHaveValue('')
   await page.getByRole('button', { name: 'Send test' }).click()
   await expect(page.getByText('Test accepted by Pushover.')).toBeVisible()

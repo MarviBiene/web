@@ -99,78 +99,82 @@ export function MetricsRepair() {
             Total saved shard migrations across all slabs, including partial
             repairs. Counts repeat repairs. Same counter as Migrated Sectors.
           </p>
-          <InfoRow
-            label="Repair Threshold"
-            value={`${stats.repairThreshold.toLocaleString()} sectors`}
-          />
-          <InfoRow
-            label="Worst Slab Health"
-            value={
-              stats.worstSlabTotalSectors > 0
-                ? `${stats.worstSlabHealth.toFixed(1)}%`
-                : '—'
-            }
-          />
-          <InfoRow
-            label="Good Shards"
-            value={
-              stats.worstSlabTotalSectors > 0
-                ? `${stats.worstSlabGoodSectors.toLocaleString()} / ${stats.worstSlabTotalSectors.toLocaleString()}`
-                : '—'
-            }
-          />
-          <InfoRow
-            label="Degraded Shards"
-            value={
-              stats.worstSlabTotalSectors > 0
-                ? stats.worstSlabDegradedSectors.toLocaleString()
-                : '—'
-            }
-          />
-          <InfoRow
-            label="Recovery Margin"
-            value={
-              stats.worstSlabTotalSectors > 0
-                ? `${stats.worstSlabRecoveryMargin >= 0 ? '+' : ''}${stats.worstSlabRecoveryMargin.toLocaleString()} shards`
-                : '—'
-            }
-          />
-          <InfoRow
-            label="Degraded Slabs"
-            value={stats.degradedSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Waiting for Threshold"
-            value={stats.waitingForThresholdSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="To Migrate Slabs"
-            value={stats.toMigrateSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Ready to Migrate"
-            value={stats.readyToMigrateSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Deferred / Backoff"
-            value={stats.deferredMigrationSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Retrying Slabs"
-            value={stats.retryingSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Stuck Slabs"
-            value={stats.stuckSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Unrecoverable Slabs"
-            value={stats.unrecoverableSlabs.toLocaleString()}
-          />
-          <InfoRow
-            label="Degraded Sectors"
-            value={stats.degradedSectors.toLocaleString()}
-          />
+          {typeof stats.repairThreshold === 'number' && (
+            <>
+              <InfoRow
+                label="Repair Threshold"
+                value={`${stats.repairThreshold.toLocaleString()} sectors`}
+              />
+              <InfoRow
+                label="Worst Slab Health"
+                value={
+                  stats.worstSlabTotalSectors > 0
+                    ? `${stats.worstSlabHealth.toFixed(1)}%`
+                    : '—'
+                }
+              />
+              <InfoRow
+                label="Good Shards"
+                value={
+                  stats.worstSlabTotalSectors > 0
+                    ? `${stats.worstSlabGoodSectors.toLocaleString()} / ${stats.worstSlabTotalSectors.toLocaleString()}`
+                    : '—'
+                }
+              />
+              <InfoRow
+                label="Degraded Shards"
+                value={
+                  stats.worstSlabTotalSectors > 0
+                    ? stats.worstSlabDegradedSectors.toLocaleString()
+                    : '—'
+                }
+              />
+              <InfoRow
+                label="Recovery Margin"
+                value={
+                  stats.worstSlabTotalSectors > 0
+                    ? `${stats.worstSlabRecoveryMargin >= 0 ? '+' : ''}${stats.worstSlabRecoveryMargin.toLocaleString()} shards`
+                    : '—'
+                }
+              />
+              <InfoRow
+                label="Degraded Slabs"
+                value={stats.degradedSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Waiting for Threshold"
+                value={stats.waitingForThresholdSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="To Migrate Slabs"
+                value={stats.toMigrateSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Ready to Migrate"
+                value={stats.readyToMigrateSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Deferred / Backoff"
+                value={stats.deferredMigrationSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Retrying Slabs"
+                value={stats.retryingSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Stuck Slabs"
+                value={stats.stuckSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Unrecoverable Slabs"
+                value={stats.unrecoverableSlabs.toLocaleString()}
+              />
+              <InfoRow
+                label="Degraded Sectors"
+                value={stats.degradedSectors.toLocaleString()}
+              />
+            </>
+          )}
         </div>
       )}
     />

@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect, Page, Locator } from '@playwright/test'
 import { afterTest, beforeTest, getIndexdNode } from '../fixtures/beforeTest'
 import { navigateToMetrics } from '../fixtures/navigate'
 import { registerAccount } from '../fixtures/accounts'
@@ -12,7 +12,7 @@ test.afterEach(async () => {
 })
 
 // Each metric is a row with the label and value side by side.
-async function expectMetric(page: Page, label: string, value: string) {
+async function expectMetric(page: Page | Locator, label: string, value: string) {
   const row = page.getByText(label, { exact: true }).locator('xpath=../..')
   await expect(row).toHaveText(new RegExp(`^${label}\\s*${value}$`))
 }
@@ -25,9 +25,10 @@ test('metrics show zero on a fresh indexer', async ({ page }) => {
   await expectMetric(page, 'Total Connect Keys', '0')
   await expectMetric(page, 'Active Connect Keys', '0')
   await expectMetric(page, 'Repaired Shards', '0')
-  await expectMetric(page, 'Migrated Sectors', '0')
-  await expectMetric(page, 'Stuck Slabs', '0')
-  await expectMetric(page, 'Unrecoverable Slabs', '0')
+  const sectors = page.getByTestId('sector-metrics')
+  await expectMetric(sectors, 'Migrated Sectors', '0')
+  await expectMetric(sectors, 'Stuck Slabs', '0')
+  await expectMetric(sectors, 'Unrecoverable Slabs', '0')
   await expectMetric(page, 'Bad Contracts', '0')
   await expectMetric(page, 'Total Capacity', '0 B')
 })

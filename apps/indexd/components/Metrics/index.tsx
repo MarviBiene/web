@@ -28,7 +28,7 @@ export function Metrics() {
       </Panel>
       <Panel className="flex flex-col gap-5 p-5">
         <Heading size="24">Sectors</Heading>
-        <div className="w-[400px]">
+        <div className="w-[400px]" data-testid="sector-metrics">
           <MetricsSectors />
         </div>
       </Panel>

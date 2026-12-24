@@ -7,7 +7,15 @@ export default [
   ...nx.configs['flat/react'],
   ...nx.configs['flat/react-typescript'],
   {
-    ignores: ['node_modules', '**/dist', '**/.next', '**/.next-*', '**/output'],
+    ignores: [
+      'node_modules',
+      '**/dist',
+      '**/.next',
+      '**/.next-*',
+      '**/.open-next',
+      '**/.wrangler',
+      '**/output',
+    ],
   },
   {
     files: ['**/*.json'],
@@ -52,7 +60,8 @@ export default [
           ],
           // Ignore this for now because the dist import in tsconfig.base.json
           // breaks the nx dependency check lint rule.
-          ignoredDependencies: ['@siafoundation/sdk'],
+          // tslib imports are emitted by tsc (importHelpers), not in source.
+          ignoredDependencies: ['@siafoundation/sdk', 'tslib'],
         },
       ],
     },

@@ -17,11 +17,14 @@ import type {
   WalletBalance,
   ConnectKey,
   Alert,
+  AlertSeverity,
   Account,
   Quota,
   PutQuotaRequest,
+  BlockedObject,
+  ObjectAccount,
 } from './types'
-import type { Host } from '../types'
+import type { Host, HostAddress } from '../types'
 
 export const adminStateRoute = '/state'
 export type AdminStateParams = void
@@ -46,9 +49,7 @@ export type AdminStateResponse = {
 
 export const adminSyncerConnectRoute = '/syncer/connect'
 export type AdminSyncerConnectParams = void
-export type AdminSyncerConnectPayload = {
-  addr: Address
-}
+export type AdminSyncerConnectPayload = string
 export type AdminSyncerConnectResponse = void
 
 // txpool
@@ -89,25 +90,11 @@ export type AdminAccountParams = {
 export type AdminAccountPayload = void
 export type AdminAccountResponse = Account
 
-export type AdminAccountAddParams = {
-  accountkey: PublicKey
-}
-export type AdminAccountAddPayload = void
-export type AdminAccountAddResponse = void
-
-export type AdminAccountRotateKeyParams = {
-  accountkey: PublicKey
-}
-export type AdminAccountRotateKeyPayload = {
-  newAccountKey: PublicKey
-}
-export type AdminAccountRotateKeyResponse = void
-
 export type AdminAccountUpdateParams = {
   accountkey: PublicKey
 }
 export type AdminAccountUpdatePayload = {
-  maxPinnedData: number
+  maxPinnedData?: number
 }
 export type AdminAccountUpdateResponse = void
 
@@ -120,6 +107,9 @@ export type AdminAccountDeleteResponse = void
 export const adminAccountSlabsPruneRoute = '/account/:accountkey/slabs/prune'
 export type AdminAccountSlabsPruneParams = {
   accountkey: PublicKey
+  // RFC 3339 timestamp, only slabs pinned before it are pruned. Defaults to
+  // 72 hours ago.
+  before?: string
 }
 export type AdminAccountSlabsPrunePayload = void
 export type AdminAccountSlabsPruneResponse = void
@@ -257,6 +247,23 @@ export type AdminHostsBlocklistDeleteParams = {
 export type AdminHostsBlocklistDeletePayload = void
 export type AdminHostsBlocklistDeleteResponse = void
 
+export const adminHostsScanRoute = '/hosts/scan'
+export type AdminHostsScanParams = {
+  // Scan every known host instead of only those that are due.
+  force?: boolean
+}
+export type AdminHostsScanPayload = void
+export type AdminHostsScanResponse = void
+
+export const adminHostImportRoute = '/hosts'
+export type AdminHostImportParams = void
+export type AdminHostImportPayload = {
+  publicKey: PublicKey
+  // At most 4 addresses, and at most 2 per protocol.
+  addresses: HostAddress[]
+}
+export type AdminHostImportResponse = Host
+
 export const adminSettingsContractsRoute = '/settings/contracts'
 export type AdminSettingsContractsParams = void
 export type AdminSettingsContractsPayload = void
@@ -330,6 +337,8 @@ export const adminConnectKeysRoute = '/apps/connect/keys'
 export type AdminConnectKeysParams = {
   offset?: number
   limit?: number
+  // Only return keys whose pinned data or number of apps exceeds their quota.
+  exceedsquota?: boolean
 }
 export type AdminConnectKeysPayload = void
 export type AdminConnectKeysResponse = ConnectKey[]
@@ -358,12 +367,56 @@ export type AdminConnectKeyDeleteParams = {
 export type AdminConnectKeyDeletePayload = void
 export type AdminConnectKeyDeleteResponse = void
 
+// objects
+
+export const adminObjectAccountsRoute = '/object/:objectkey/accounts'
+export type AdminObjectAccountsParams = {
+  objectkey: Hash256
+  offset?: number
+  limit?: number
+}
+export type AdminObjectAccountsPayload = void
+export type AdminObjectAccountsResponse = ObjectAccount[]
+
+export const adminObjectsBlocklistRoute = '/objects/blocklist'
+export type AdminObjectsBlocklistParams = {
+  offset?: number
+  limit?: number
+}
+export type AdminObjectsBlocklistPayload = void
+export type AdminObjectsBlocklistResponse = BlockedObject[]
+
+export const adminObjectBlocklistEntryRoute = '/objects/blocklist/:objectkey'
+export type AdminObjectBlocklistEntryParams = {
+  objectkey: Hash256
+}
+export type AdminObjectBlocklistEntryPayload = void
+export type AdminObjectBlocklistEntryResponse = BlockedObject
+
+// Blocks the object, or updates the reason if it is already blocked.
+export const adminObjectBlocklistAddRoute = '/objects/blocklist/:objectkey'
+export type AdminObjectBlocklistAddParams = {
+  objectkey: Hash256
+}
+export type AdminObjectBlocklistAddPayload = {
+  reason: string
+}
+export type AdminObjectBlocklistAddResponse = void
+
+export const adminObjectBlocklistRemoveRoute = '/objects/blocklist/:objectkey'
+export type AdminObjectBlocklistRemoveParams = {
+  objectkey: Hash256
+}
+export type AdminObjectBlocklistRemovePayload = void
+export type AdminObjectBlocklistRemoveResponse = void
+
 // alerts
 
 export const adminAlertsRoute = '/alerts'
 export type AdminAlertsParams = {
   offset?: number
   limit?: number
+  severity?: AlertSeverity
 }
 export type AdminAlertsPayload = void
 export type AdminAlertsResponse = Alert[]
@@ -402,8 +455,6 @@ export type AdminStatsSectorsResponse = {
   worstSlabDegradedSectors: number
   worstSlabRecoveryMargin: number
   worstSlabID?: string
-  stuckSlabs: number
-  unrecoverableSlabs: number
   migrated: number
   pinned: number
   unpinnable: number
@@ -411,6 +462,8 @@ export type AdminStatsSectorsResponse = {
   lost: number
   checked: number
   checkFailed: number
+  unrecoverableSlabs: number
+  stuckSlabs: number
 }
 
 export const adminStatsAccountsRoute = '/stats/accounts'
@@ -419,6 +472,10 @@ export type AdminStatsAccountsPayload = void
 export type AdminStatsAccountsResponse = {
   registered: number
   active: number
+  // Active accounts funded on enough distinct hosts to be ready.
+  ready: number
+  // Active accounts awaiting funding on enough distinct hosts.
+  pendingFunding: number
   pinnedData: number
   pinnedSize: number
 }
@@ -430,6 +487,9 @@ export type AdminStatsContractsResponse = {
   contracts: number
   badContracts: number
   renewing: number
+  contractTax: Currency
+  lockedAllowance: Currency
+  remainingAllowance: Currency
   totalCapacity: number
   totalSize: number
 }
@@ -449,9 +509,11 @@ export type AdminStatsConnectKeysParams = void
 export type AdminStatsConnectKeysPayload = void
 export type AdminStatsConnectKeysResponse = {
   total: number
+  active: number
   quotas: {
     quota: string
     total: number
+    active: number
   }[]
 }
 

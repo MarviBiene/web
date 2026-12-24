@@ -18,6 +18,7 @@ import { IndexdSendSiacoinDialog } from '../dialogs/IndexdSendSiacoinDialog'
 import { IndexdTransactionDetailsDialog } from '../dialogs/IndexdTransactionDetailsDialog'
 import { DebugDialog } from '../dialogs/DebugDialog'
 import { AccountDeleteDialog } from '../dialogs/AccountDeleteDialog'
+import { AccountSlabsPruneDialog } from '../dialogs/AccountSlabsPruneDialog'
 import { ConnectKeyDeleteDialog } from '../dialogs/ConnectKeyDeleteDialog'
 import { ConnectKeyCreateDialog } from '../dialogs/ConnectKeyCreateDialog'
 import { HostBlocklistAddDialog } from '../dialogs/HostBlocklistAddDialog'
@@ -26,8 +27,11 @@ import { QuotaCreateDialog } from '../dialogs/QuotaCreateDialog'
 import { QuotaDeleteDialog } from '../dialogs/QuotaDeleteDialog'
 import { KeyQuotaReassignDialog } from '../dialogs/KeyQuotaReassignDialog'
 import { HostsFilterPublicKeyDialog } from '../dialogs/HostsFilterPublicKeyDialog'
+import { HostImportDialog } from '../dialogs/HostImportDialog'
 import { ContractsFilterPublicKeyDialog } from '../dialogs/ContractsFilterPublicKeyDialog'
 import { ContractsFilterContractIDDialog } from '../dialogs/ContractsFilterContractIDDialog'
+import { ObjectBlockDialog } from '../dialogs/ObjectBlockDialog'
+import { ObjectFindDialog } from '../dialogs/ObjectFindDialog'
 
 export type DialogType =
   | 'cmdk'
@@ -39,6 +43,7 @@ export type DialogType =
   | 'bugReport'
   | 'confirm'
   | 'accountDelete'
+  | 'accountSlabsPrune'
   | 'accountFilterConnectKey'
   | 'connectKeyDelete'
   | 'connectKeyCreate'
@@ -46,9 +51,12 @@ export type DialogType =
   | 'quotaDelete'
   | 'keyQuotaReassign'
   | 'hostBlocklistAdd'
+  | 'hostImport'
   | 'hostsFilterPublicKey'
   | 'contractsFilterPublicKey'
   | 'contractsFilterContractID'
+  | 'objectBlock'
+  | 'objectFind'
 
 type DialogData = {
   hostBlocklistAdd?: {
@@ -172,18 +180,11 @@ export function Dialogs() {
       <IndexdTransactionDetailsDialog />
       <SyncerConnectPeerDialog
         open={dialog === 'connectPeer'}
-        connect={async (address: string) => {
-          try {
-            await connect.post({
-              payload: {
-                addr: address,
-              },
-            })
-            return { error: undefined, status: 200 }
-          } catch (error) {
-            return { error: (error as Error).message, status: 500 }
-          }
-        }}
+        connect={(address: string) =>
+          connect.post({
+            payload: address,
+          })
+        }
         onOpenChange={onOpenChange}
       />
       <DebugDialog open={dialog === 'bugReport'} onOpenChange={onOpenChange} />
@@ -197,6 +198,11 @@ export function Dialogs() {
       <AccountDeleteDialog
         id={id}
         open={dialog === 'accountDelete'}
+        onOpenChange={onOpenChange}
+      />
+      <AccountSlabsPruneDialog
+        id={id}
+        open={dialog === 'accountSlabsPrune'}
         onOpenChange={onOpenChange}
       />
       <ConnectKeyDeleteDialog
@@ -253,12 +259,24 @@ export function Dialogs() {
         open={dialog === 'hostsFilterPublicKey'}
         onOpenChange={onOpenChange}
       />
+      <HostImportDialog
+        open={dialog === 'hostImport'}
+        onOpenChange={onOpenChange}
+      />
       <ContractsFilterPublicKeyDialog
         open={dialog === 'contractsFilterPublicKey'}
         onOpenChange={onOpenChange}
       />
       <ContractsFilterContractIDDialog
         open={dialog === 'contractsFilterContractID'}
+        onOpenChange={onOpenChange}
+      />
+      <ObjectBlockDialog
+        open={dialog === 'objectBlock'}
+        onOpenChange={onOpenChange}
+      />
+      <ObjectFindDialog
+        open={dialog === 'objectFind'}
         onOpenChange={onOpenChange}
       />
     </>

@@ -6,6 +6,7 @@ import {
   usePostFunc,
   HookArgsSwr,
   HookArgsCallback,
+  throttle,
 } from '@siafoundation/react-core'
 import {
   AdminAccountsParams,
@@ -15,12 +16,6 @@ import {
   AdminStateResponse,
   adminStateRoute,
   adminAccountRoute,
-  AdminAccountAddParams,
-  AdminAccountAddPayload,
-  AdminAccountAddResponse,
-  AdminAccountRotateKeyResponse,
-  AdminAccountRotateKeyPayload,
-  AdminAccountRotateKeyParams,
   AdminAccountUpdateParams,
   AdminAccountUpdatePayload,
   AdminAccountUpdateResponse,
@@ -60,6 +55,14 @@ import {
   AdminHostsBlocklistDeleteParams,
   AdminHostsBlocklistDeletePayload,
   AdminHostsBlocklistDeleteResponse,
+  adminHostsScanRoute,
+  AdminHostsScanParams,
+  AdminHostsScanPayload,
+  AdminHostsScanResponse,
+  adminHostImportRoute,
+  AdminHostImportParams,
+  AdminHostImportPayload,
+  AdminHostImportResponse,
   adminSettingsContractsRoute,
   AdminSettingsContractsParams,
   AdminSettingsContractsResponse,
@@ -174,6 +177,26 @@ import {
   AdminQuotaDeleteParams,
   AdminQuotaDeletePayload,
   AdminQuotaDeleteResponse,
+  adminObjectAccountsRoute,
+  AdminObjectAccountsParams,
+  AdminObjectAccountsPayload,
+  AdminObjectAccountsResponse,
+  adminObjectsBlocklistRoute,
+  AdminObjectsBlocklistParams,
+  AdminObjectsBlocklistPayload,
+  AdminObjectsBlocklistResponse,
+  adminObjectBlocklistEntryRoute,
+  AdminObjectBlocklistEntryParams,
+  AdminObjectBlocklistEntryPayload,
+  AdminObjectBlocklistEntryResponse,
+  adminObjectBlocklistAddRoute,
+  AdminObjectBlocklistAddParams,
+  AdminObjectBlocklistAddPayload,
+  AdminObjectBlocklistAddResponse,
+  adminObjectBlocklistRemoveRoute,
+  AdminObjectBlocklistRemoveParams,
+  AdminObjectBlocklistRemovePayload,
+  AdminObjectBlocklistRemoveResponse,
 } from '@siafoundation/indexd-types'
 import useSWR from 'swr'
 import { getBlockHeightFromGenesis } from '@siafoundation/units'
@@ -254,32 +277,6 @@ export function useAdminAccounts(
   return useGetSwr({
     ...args,
     route: adminAccountsRoute,
-  })
-}
-
-export function useAdminAccountAdd(
-  args?: HookArgsCallback<
-    AdminAccountAddParams,
-    AdminAccountAddPayload,
-    AdminAccountAddResponse
-  >,
-) {
-  return usePostFunc({
-    ...args,
-    route: adminAccountRoute,
-  })
-}
-
-export function useAdminAccountRotateKey(
-  args?: HookArgsCallback<
-    AdminAccountRotateKeyParams,
-    AdminAccountRotateKeyPayload,
-    AdminAccountRotateKeyResponse
-  >,
-) {
-  return usePutFunc({
-    ...args,
-    route: adminAccountRoute,
   })
 }
 
@@ -385,10 +382,34 @@ export function useAdminHostScan(
     AdminHostScanResponse
   >,
 ) {
-  return usePostFunc({
-    ...args,
-    route: adminHostScanRoute,
-  })
+  return usePostFunc(
+    {
+      ...args,
+      route: adminHostScanRoute,
+    },
+    async (mutate, { params: { hostkey } }, response) => {
+      // The scan returns the updated host, so patch it into the cache without
+      // revalidating, then refresh the lists once per burst of scans in case
+      // the host no longer matches a list's filters.
+      const host = response.data
+      mutate<AdminHostResponse>(
+        (key) => key === adminHostRoute.replace(':hostkey', hostkey),
+        () => host,
+        false,
+      )
+      mutate<AdminHostsResponse>(
+        (key) => key.startsWith(adminHostsRoute),
+        (data) =>
+          Array.isArray(data)
+            ? data.map((h) => (h?.publicKey === host.publicKey ? host : h))
+            : data,
+        false,
+      )
+      throttle(adminHostsRoute, 5_000, () => {
+        mutate((key) => key.startsWith(adminHostsRoute))
+      })
+    },
+  )
 }
 
 export function useAdminHostResetLostSectors(
@@ -446,6 +467,40 @@ export function useAdminHostsBlocklistDelete(
     ...args,
     route: adminHostsBlocklistDeleteRoute,
   })
+}
+
+export function useAdminHostsScan(
+  args?: HookArgsCallback<
+    AdminHostsScanParams,
+    AdminHostsScanPayload,
+    AdminHostsScanResponse
+  >,
+) {
+  return usePostFunc({
+    ...args,
+    route: adminHostsScanRoute,
+  })
+}
+
+export function useAdminHostImport(
+  args?: HookArgsCallback<
+    AdminHostImportParams,
+    AdminHostImportPayload,
+    AdminHostImportResponse
+  >,
+) {
+  return usePostFunc(
+    {
+      ...args,
+      route: adminHostImportRoute,
+    },
+    async (mutate, { payload }) => {
+      mutate((key) =>
+        key.startsWith(adminHostRoute.replace(':hostkey', payload.publicKey)),
+      )
+      mutate((key) => key.startsWith(adminHostsRoute))
+    },
+  )
 }
 
 // settings
@@ -780,4 +835,101 @@ export function useAdminQuotaDelete(
     ...args,
     route: adminQuotaDeleteRoute,
   })
+}
+
+// objects
+
+export function useAdminObjectAccounts(
+  args?: HookArgsSwr<AdminObjectAccountsParams, AdminObjectAccountsResponse>,
+) {
+  return useGetSwr({
+    ...args,
+    route: adminObjectAccountsRoute,
+  })
+}
+
+export function useAdminObjectsBlocklist(
+  args?: HookArgsSwr<
+    AdminObjectsBlocklistParams,
+    AdminObjectsBlocklistResponse
+  >,
+) {
+  return useGetSwr({
+    ...args,
+    route: adminObjectsBlocklistRoute,
+  })
+}
+
+export function useAdminObjectBlocklistEntry(
+  args?: HookArgsSwr<
+    AdminObjectBlocklistEntryParams,
+    AdminObjectBlocklistEntryResponse
+  >,
+) {
+  return useGetSwr({
+    ...args,
+    route: adminObjectBlocklistEntryRoute,
+  })
+}
+
+export function useAdminObjectBlocklistAdd(
+  args?: HookArgsCallback<
+    AdminObjectBlocklistAddParams,
+    AdminObjectBlocklistAddPayload,
+    AdminObjectBlocklistAddResponse
+  >,
+) {
+  return usePutFunc(
+    {
+      ...args,
+      route: adminObjectBlocklistAddRoute,
+    },
+    async (mutate) => {
+      mutate((key) => key.startsWith(adminObjectsBlocklistRoute))
+    },
+  )
+}
+
+export function useAdminObjectBlocklistRemove(
+  args?: HookArgsCallback<
+    AdminObjectBlocklistRemoveParams,
+    AdminObjectBlocklistRemovePayload,
+    AdminObjectBlocklistRemoveResponse
+  >,
+) {
+  return useDeleteFunc({
+    ...args,
+    route: adminObjectBlocklistRemoveRoute,
+  })
+}
+
+export type PushoverSettings = {
+  enabled: boolean
+  thresholdSc: number
+  warnings: boolean
+  configured: boolean
+}
+
+type PushUpdate = Omit<PushoverSettings, 'configured'> & {
+  user?: string
+  token?: string
+  clearKeys?: boolean
+}
+
+const pushRoute = '/settings/pushover'
+
+export function useAdminPushover(args?: HookArgsSwr<void, PushoverSettings>) {
+  return useGetSwr({ ...args, route: pushRoute })
+}
+
+export function useAdminPushoverUpdate(
+  args?: HookArgsCallback<void, PushUpdate, void>,
+) {
+  return usePutFunc({ ...args, route: pushRoute })
+}
+
+export function useAdminPushoverTest(
+  args?: HookArgsCallback<void, Record<string, never>, void>,
+) {
+  return usePostFunc({ ...args, route: pushRoute + '/test' })
 }

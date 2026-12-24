@@ -1,5 +1,44 @@
 # @siafoundation/indexd-js
 
+## 0.13.0
+
+### Minor Changes
+
+- 06399c8: Added the object blocklist and object accounts APIs.
+
+### Patch Changes
+
+- Updated dependencies [06399c8]
+- Updated dependencies [a44bcd1]
+- Updated dependencies [fbcb025]
+- Updated dependencies [9235602]
+  - @siafoundation/indexd-types@0.18.0
+
+## 0.12.0
+
+### Minor Changes
+
+- e0c2415: Aligned the account API with indexd. App metadata is now nested under app, connectKey, quotaMaxPinnedData, connectKeyPinnedData, pinnedSize, and ready were added, and accountAdd and accountRotateKey were removed as indexd has no such routes.
+- 7d45402: Added host import API.
+- 123bfab: Added hosts scan API.
+- 795b29d: Fixed the syncer connect payload, which is the peer address string rather than an object.
+
+### Patch Changes
+
+- Updated dependencies [e0c2415]
+- Updated dependencies [7d45402]
+- Updated dependencies [123bfab]
+- Updated dependencies [ac4dd20]
+- Updated dependencies [795b29d]
+  - @siafoundation/indexd-types@0.17.0
+
+## 0.11.1
+
+### Patch Changes
+
+- Updated dependencies [7dce4cc]
+  - @siafoundation/request@0.5.2
+
 ## 0.11.0
 
 ### Minor Changes

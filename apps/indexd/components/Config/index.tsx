@@ -1,3 +1,4 @@
+import { PushoverSettings } from './PushoverSettings'
 import {
   ConfigurationFiat,
   ConfigurationPanel,
@@ -222,6 +223,7 @@ export function Config() {
         fields={fields}
         form={form}
       />
+      <PushoverSettings />
     </div>
   )
 }

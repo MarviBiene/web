@@ -95,6 +95,7 @@ export type ConnectKey = {
   lastUpdated: string
   lastUsed: string
   pinnedData: number
+  pinnedSize: number
 }
 
 export type Quota = {
@@ -122,12 +123,37 @@ export type Alert = {
   timestamp: string
 }
 
-export type Account = {
-  accountKey: string
+export type AppMeta = {
+  id: Hash256
+  name: string
   description: string
-  pinnedData: number
-  maxPinnedData: number
-  lastUsed: string
   logoURL: string
   serviceURL: string
+}
+
+export type Account = {
+  accountKey: PublicKey
+  connectKey: string
+  maxPinnedData: number
+  quotaMaxPinnedData: number
+  connectKeyPinnedData: number
+  pinnedData: number
+  pinnedSize: number
+  ready: boolean
+  app: AppMeta
+  lastUsed: string
+}
+
+export type BlockedObject = {
+  key: Hash256
+  reason: string
+  createdAt: string
+}
+
+export type ObjectAccount = {
+  accountKey: PublicKey
+  connectKey: string
+  // Set when the object is pinned through a space, accountKey is then the
+  // space's owner.
+  spaceKey?: PublicKey
 }

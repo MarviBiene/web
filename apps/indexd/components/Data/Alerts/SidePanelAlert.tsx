@@ -8,6 +8,7 @@ import {
   useRemoteData,
   ValueCopyable,
 } from '@siafoundation/design-system'
+import { LostSectorLinks } from './LostSectorLinks'
 import { SidePanel } from '../SidePanel'
 import { Checkmark16 } from '@siafoundation/react-icons'
 import { useAlertsParams } from './useAlertsParams'
@@ -117,16 +118,8 @@ export function SidePanelAccount() {
             </div>
           </SidePanelSection>
           {alert.data && alert.data.type === 'lostSectors' && (
-            <SidePanelSection heading="Host keys">
-              <div className="flex flex-col gap-2">
-                {alert.data.hostKeys.map((hk) => (
-                  <InfoRow
-                    key={hk}
-                    label="Host Key"
-                    value={<ValueCopyable value={hk} type="hostPublicKey" />}
-                  />
-                ))}
-              </div>
+            <SidePanelSection heading="Affected hosts">
+              <LostSectorLinks hostKeys={alert.data.hostKeys} />
             </SidePanelSection>
           )}
           {alert.data && alert.data.type === 'stuckHosts' && (

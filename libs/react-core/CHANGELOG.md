@@ -1,5 +1,23 @@
 # @siafoundation/react-core
 
+## 8.3.0
+
+### Minor Changes
+
+- d8d2e10: Added CHF as a currency option.
+
+### Patch Changes
+
+- 3caeca9: Fixed request workflows staying pending after a request failed.
+
+## 8.2.2
+
+### Patch Changes
+
+- 7dce4cc: Updated axios to 1.20.0, which carries a run of security fixes including stricter header validation and prototype-pollution guards on request config.
+- Updated dependencies [7dce4cc]
+  - @siafoundation/request@0.5.2
+
 ## 8.2.1
 
 ### Patch Changes
